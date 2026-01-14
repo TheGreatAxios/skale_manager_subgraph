@@ -15,6 +15,8 @@ export function handleWithdrawBounty(event: WithdrawBounty): void {
 
 export function handleWithdrawFee(event: WithdrawFee): void {
   let validator = Validator.load(event.params.validatorId.toString())
+  if (!validator) return
+
   validator.claimedFee = validator.claimedFee.plus(event.params.amount)
 
   validator.save()

@@ -55,7 +55,7 @@ type Node @entity {
   lastRewardDate: BigInt!
   status: String!
   validator: Validator
-  schains: [SchainNode!] @derivedFom(field: "node")
+  schains: [SchainNode!] @derivedFrom(field: "node")
 }
 
 type Delegator @entity {
@@ -119,5 +119,5 @@ type Schain @entity {
   nonce: Int!
   createdBlock: Block!
   nodesCount: BigInt!
-  nodes: [SchainNode!]! @derivedFom(field: "schain")
+  nodes: [SchainNode!]! @derivedFrom(field: "schain")
 }

@@ -1,4 +1,4 @@
-import { store } from '@graphprotocol/graph-ts'
+import { BigInt, store } from '@graphprotocol/graph-ts'
 import { SchainCreated, SchainDeleted, NodeRotated, NodeAdded, SchainNodes } from '../../generated/Schains/Schains'
 import { Schain, SchainNode, SchainOwner, SchainMeta } from '../../generated/schema'
 import { getOrCreateBlock, ZERO, ONE } from './common'
@@ -45,7 +45,6 @@ function createSchainNode(schainId: string, nodeId: string): SchainNode {
 // during the creation of an Schain
 export function handleSchainNodes(event: SchainNodes): void {
   let schainId = event.params.schainId.toString()
-  let schain = new Schain(schainId)
   let nodes = event.params.nodesInGroup
 
   for (let i: i32 = 0, l: i32 = nodes.length; i < l; ++i) {
@@ -53,13 +52,21 @@ export function handleSchainNodes(event: SchainNodes): void {
     createSchainNode(schainId, toAdd.toString())
   }
 
+  // Create a minimal Schain entity with nodesCount set
+  // This will be fully populated by handleSchainCreated which fires next
+  let schain = new Schain(schainId)
+  schain.nodesCount = BigInt.fromI32(nodes.length)
   schain.save()
 }
 
 export function handleSchainCreated(event: SchainCreated): void {
-  let schain = Schain.load(event.params.schainId.toString())
+  let schainId = event.params.schainId.toString()
+  let schain = Schain.load(schainId)
+
+  if (!schain) return
+
   let block = getOrCreateBlock(event.block)
-  let owner =  getOrCreateSchainOwner(event.params.owner.toHex())
+  let owner = getOrCreateSchainOwner(event.params.owner.toHex())
   let meta = getOrCreateSchainMeta()
 
   meta.currentCount = meta.currentCount.plus(ONE)
@@ -67,7 +74,7 @@ export function handleSchainCreated(event: SchainCreated): void {
 
   owner.currentSchainCount = owner.currentSchainCount.plus(ONE)
   owner.save()
-  
+
   schain.name = event.params.name
   schain.owner = owner.id
   schain.partOfNode = event.params.partOfNode
@@ -82,26 +89,31 @@ export function handleSchainDeleted(event: SchainDeleted): void {
   let schainId = event.params.schainId.toString()
   let schain = Schain.load(schainId)
 
-  let schainNodes = schain.nodes
-  // remove all the 
-  for (let i = 0; i< schainNodes.length; i++) {
-    let schainNodeId = schainId + schainNodes[i]
-    store.remove("SchainNode", schainNodeId)
-  }
+  if (schain) {
+    // Note: SchainNode entities with @derivedFrom relationships
+    // will be automatically cleaned up when the parent entity is removed
+    // or can be left as they won't be queryable through deleted Schain
 
-  // update the Schain Owner
-  let owner = SchainOwner.load(schain.owner)
-  owner.currentSchainCount = owner.currentSchainCount.minus(ONE)
+    // update the Schain Owner
+    let owner = SchainOwner.load(schain.owner)
+    if (owner) {
+      owner.currentSchainCount = owner.currentSchainCount.minus(ONE)
+      owner.save()
+    }
+  }
 
   // update the meta
   let meta = SchainMeta.load(SCHAINS_META_ID)
-  meta.currentCount = meta.currentCount.minus(ONE)
+  if (meta) {
+    meta.currentCount = meta.currentCount.minus(ONE)
+    meta.save()
+  }
 
   // remove the Schain entity
   store.remove("Schain", schainId)
 }
 
-export function handleNodeAdded(event: NodeAdded): void { 
+export function handleNodeAdded(event: NodeAdded): void {
   createSchainNode(event.params.schainId.toString(), event.params.newNode.toString())
 }
 

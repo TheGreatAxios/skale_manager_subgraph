@@ -33,6 +33,8 @@ export function handleValidatorWasEnabled(event: ValidatorWasEnabled): void {
   meta.save()
 
   let validator = Validator.load(event.params.validatorId.toString())
+  if (!validator) return
+
   validator.isEnabled = true
 
   validator.save()
@@ -45,6 +47,8 @@ export function handleValidatorWasDisabled(event: ValidatorWasDisabled): void {
   meta.save()
 
   let validator = Validator.load(event.params.validatorId.toString())
+  if (!validator) return
+
   validator.isEnabled = false
 
   validator.save()
@@ -52,8 +56,10 @@ export function handleValidatorWasDisabled(event: ValidatorWasDisabled): void {
  
 export function handleValidatorAddressChanged(event: ValidatorAddressChanged): void {
   let validator = Validator.load(event.params.validatorId.toString())
+  if (!validator) return
+
   validator.address = event.params.newAddress
-  
+
   validator.save()
 }
 

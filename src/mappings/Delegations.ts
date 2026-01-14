@@ -4,7 +4,7 @@ import {
   DelegationRequestCanceledByUser,
   UndelegationRequested,
   DelegationProposed
- } from '../../generated/DelegationController/DelegationController'
+} from '../../generated/DelegationController/DelegationController'
 import { Delegation, DelegationMeta, Delegator, Validator } from '../../generated/schema'
 import { getOrCreateBlock, getOrCreateDelegator, ZERO, ONE } from './common'
 
@@ -41,22 +41,28 @@ export function handleDelegationAccepted(event: DelegationAccepted): void {
   meta.save()
 
   let delegator = Delegator.load(delegationValues.value0.toHex())
-  delegator.currentCount = delegator.currentCount.plus(ONE)
-  delegator.currentAmount = delegator.currentAmount.plus(amount)
+  if (delegator) {
+    delegator.currentCount = delegator.currentCount.plus(ONE)
+    delegator.currentAmount = delegator.currentAmount.plus(amount)
 
-  delegator.save()
+    delegator.save()
+  }
 
   let delegation = Delegation.load(event.params.delegationId.toString())
-  delegation.state = DELEGATION_STATE.get(2)
-  delegation.started = delegationValues.value5
+  if (delegation) {
+    delegation.state = DELEGATION_STATE.get(2)
+    delegation.started = delegationValues.value5
 
-  delegation.save()
+    delegation.save()
 
-  let validator = Validator.load(delegation.validator)
-  validator.currentDelegationCount = validator.currentDelegationCount.plus(ONE)
-  validator.currentDelegationAmount = validator.currentDelegationAmount.plus(amount)
+    let validator = Validator.load(delegation.validator)
+    if (validator) {
+      validator.currentDelegationCount = validator.currentDelegationCount.plus(ONE)
+      validator.currentDelegationAmount = validator.currentDelegationAmount.plus(amount)
 
-  validator.save()
+      validator.save()
+    }
+  }
 }
 
 export function handleDelegationRequestCanceledByUser(event: DelegationRequestCanceledByUser): void {
@@ -64,10 +70,12 @@ export function handleDelegationRequestCanceledByUser(event: DelegationRequestCa
   let delegationValues = contract.delegations(event.params.delegationId)
   let delegation = Delegation.load(event.params.delegationId.toString())
 
-  delegation.state = DELEGATION_STATE.get(1)
-  delegation.finished = delegationValues.value6
+  if (delegation) {
+    delegation.state = DELEGATION_STATE.get(1)
+    delegation.finished = delegationValues.value6
 
-  delegation.save()
+    delegation.save()
+  }
 }
 
 export function handleUndelegationRequested(event: UndelegationRequested): void {
@@ -79,23 +87,31 @@ export function handleUndelegationRequested(event: UndelegationRequested): void 
   meta.currentCount = meta.currentCount.minus(ONE)
   meta.currentAmount = meta.currentAmount.minus(amount)
 
-  let delegator = Delegator.load(delegationValues.value0.toHex())
-  delegator.currentCount = delegator.currentCount.minus(ONE)
-  delegator.currentAmount = delegator.currentAmount.minus(amount)
+  meta.save()
 
-  delegator.save()
+  let delegator = Delegator.load(delegationValues.value0.toHex())
+  if (delegator) {
+    delegator.currentCount = delegator.currentCount.minus(ONE)
+    delegator.currentAmount = delegator.currentAmount.minus(amount)
+
+    delegator.save()
+  }
 
   let delegation = Delegation.load(event.params.delegationId.toString())
-  delegation.state = DELEGATION_STATE.get(3)
-  delegation.finished = delegationValues.value6
+  if (delegation) {
+    delegation.state = DELEGATION_STATE.get(3)
+    delegation.finished = delegationValues.value6
 
-  delegation.save()
+    delegation.save()
 
-  let validator = Validator.load(delegation.validator)
-  validator.currentDelegationCount = validator.currentDelegationCount.minus(ONE)
-  validator.currentDelegationAmount = validator.currentDelegationAmount.minus(amount)
+    let validator = Validator.load(delegation.validator)
+    if (validator) {
+      validator.currentDelegationCount = validator.currentDelegationCount.minus(ONE)
+      validator.currentDelegationAmount = validator.currentDelegationAmount.minus(amount)
 
-  validator.save()
+      validator.save()
+    }
+  }
 }
 
 export function handleDelegationProposed(event: DelegationProposed): void {
@@ -104,6 +120,9 @@ export function handleDelegationProposed(event: DelegationProposed): void {
   let delegationValues = contract.delegations(event.params.delegationId)
   let delegator = getOrCreateDelegator(delegationValues.value0.toHex())
   let validator = Validator.load(delegationValues.value1.toString())
+
+  // Skip if validator doesn't exist - validator is required (non-nullable)
+  if (!validator) return
 
   let delegation = new Delegation(event.params.delegationId.toString())
 

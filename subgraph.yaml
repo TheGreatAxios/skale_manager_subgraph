@@ -1,19 +1,19 @@
-specVersion: 0.0.2
-description: Skake Manager Subgraph
-repository: https://github.com/Ministry-Of-Decenralization/skale_manager_subgraph
+specVersion: 0.0.5
+description: SKALE Manager Subgraph
+repository: https://github.com/Ministry-Of-Decentralization/skale_manager_subgraph
 schema:
   file: ./schema.graphql
 dataSources:
-  - kind: ethereum/contract
+  - kind: ethereum
     name: ValidatorService
     network: mainnet
     source:
-      address:  '0x840C8122433A5AA7ad60C1Bcdc36AB9DcCF761a5'
+      address: '0x840C8122433A5AA7ad60C1Bcdc36AB9DcCF761a5'
       abi: ValidatorService
       startBlock: 10362576
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.6
       language: wasm/assemblyscript
       entities:
         - Validator
@@ -37,16 +37,16 @@ dataSources:
           handler: handleNodeAddressWasRemoved
       file: ./src/mappings/Validators.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: Nodes
     network: mainnet
     source:
       address: '0xD489665414D051336CE2F2C6e4184De0409e40ba'
       abi: Nodes
-      startBlock: 10362579		
+      startBlock: 10362579
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.6
       language: wasm/assemblyscript
       entities:
         - Node
@@ -62,16 +62,16 @@ dataSources:
           handler: handleExitCompleted
       file: ./src/mappings/Nodes.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: DelegationController
     network: mainnet
     source:
       address: '0x06dD71dAb27C1A3e0B172d53735f00Bf1a66Eb79'
       abi: DelegationController
-      startBlock: 10362559		
+      startBlock: 10362559
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.6
       language: wasm/assemblyscript
       entities:
         - Delegation
@@ -92,16 +92,16 @@ dataSources:
           handler: handleUndelegationRequested
       file: ./src/mappings/Delegations.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: Schains
     network: mainnet
     source:
       address: '0x0fCa003F483313869ee54e86B281348980B4cbf6'
       abi: Schains
-      startBlock: 10363122		
+      startBlock: 10363122
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.6
       language: wasm/assemblyscript
       entities:
         - Schain
@@ -121,3 +121,48 @@ dataSources:
         - event: SchainNodes(string,bytes32,uint256[],uint256,uint256)
           handler: handleSchainNodes
       file: ./src/mappings/Schains.ts
+
+  - kind: ethereum
+    name: SchainsInternal
+    network: mainnet
+    source:
+      address: '0x836Df73065Cb143bdDF3106e46783d43C12C6012'
+      abi: SchainsInternal
+      startBlock: 10362591
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.6
+      language: wasm/assemblyscript
+      entities:
+        - Schain
+      abis:
+        - name: SchainsInternal
+          file: ./abis/mainnet/SchainsInternal.json
+      callHandlers:
+        - function: changeLifetime(bytes32,uint256,uint256)
+          handler: handleChangeLifetime
+      file: ./src/mappings/SchainsInternal.ts
+
+  - kind: ethereum
+    name: Distributor
+    network: mainnet
+    source:
+      address: '0x2a42Ccca55FdE8a9CA2D7f3C66fcddE99B4baB90'
+      abi: Distributor
+      startBlock: 10362562
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.6
+      language: wasm/assemblyscript
+      entities:
+        - Validator
+        - Delegator
+      abis:
+        - name: Distributor
+          file: ./abis/mainnet/Distributor.json
+      eventHandlers:
+        - event: WithdrawFee(uint256,address,uint256)
+          handler: handleWithdrawFee
+        - event: WithdrawBounty(address,uint256,address,uint256)
+          handler: handleWithdrawBounty
+      file: ./src/mappings/Distributor.ts

@@ -14,29 +14,35 @@ export function handleNodeCreated(event: NodeCreated): void {
   let node = new Node(event.params.nodeIndex.toString())
   let nodeAddress = NodeAddress.load(event.params.owner.toHex())
   let block = getOrCreateBlock(event.block)
-  
+
   node.name = event.params.name
   node.ip = event.params.ip
   node.publicIP = event.params.publicIP
   node.port = BigInt.fromI32(event.params.port)
-  node.address = nodeAddress.id
   node.startBlock = block
   node.lastRewardDate = new BigInt(0)
   node.status = NODE_STATUS.get(0)
-  node.validator = nodeAddress.validator
-  node.startBlock = block
+
+  if (nodeAddress) {
+    node.address = nodeAddress.id
+    node.validator = nodeAddress.validator
+  }
 
   node.save()
 }
 
 export function handleExitInitialized(event: ExitInitialized): void {
-  let node = new Node(event.params.nodeIndex.toString())
+  let node = Node.load(event.params.nodeIndex.toString())
+  if (!node) return
+
   node.status = NODE_STATUS.get(1)
   node.save()
 }
 
 export function handleExitCompleted(event: ExitCompleted): void {
-  let node = new Node(event.params.nodeIndex.toString())
+  let node = Node.load(event.params.nodeIndex.toString())
+  if (!node) return
+
   node.status = NODE_STATUS.get(2)
   node.save()
 }

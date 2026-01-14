@@ -1,19 +1,19 @@
-specVersion: 0.0.2
-description: Skake Manager Subgraph
-repository: https://github.com/Ministry-Of-Decenralization/skale_manager_subgraph
+specVersion: 0.0.5
+description: SKALE Manager Subgraph
+repository: https://github.com/Ministry-Of-Decentralization/skale_manager_subgraph
 schema:
   file: ./schema.graphql
 dataSources:
-  - kind: ethereum/contract
+  - kind: ethereum
     name: ValidatorService
     network: {{networkName}}
     source:
-      address:  '{{contracts.ValidatorService.address}}'
+      address: '{{contracts.ValidatorService.address}}'
       abi: ValidatorService
       startBlock: {{contracts.ValidatorService.startBlock}}
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.5
       language: wasm/assemblyscript
       entities:
         - Validator
@@ -37,16 +37,16 @@ dataSources:
           handler: handleNodeAddressWasRemoved
       file: ./src/mappings/Validators.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: Nodes
     network: {{networkName}}
     source:
       address: '{{contracts.Nodes.address}}'
       abi: Nodes
-      startBlock: {{contracts.Nodes.startBlock}}		
+      startBlock: {{contracts.Nodes.startBlock}}
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.5
       language: wasm/assemblyscript
       entities:
         - Node
@@ -62,16 +62,16 @@ dataSources:
           handler: handleExitCompleted
       file: ./src/mappings/Nodes.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: DelegationController
     network: {{networkName}}
     source:
       address: '{{contracts.DelegationController.address}}'
       abi: DelegationController
-      startBlock: {{contracts.DelegationController.startBlock}}		
+      startBlock: {{contracts.DelegationController.startBlock}}
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.5
       language: wasm/assemblyscript
       entities:
         - Delegation
@@ -92,16 +92,16 @@ dataSources:
           handler: handleUndelegationRequested
       file: ./src/mappings/Delegations.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: Schains
     network: {{networkName}}
     source:
       address: '{{contracts.Schains.address}}'
       abi: Schains
-      startBlock: {{contracts.Schains.startBlock}}		
+      startBlock: {{contracts.Schains.startBlock}}
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.5
       language: wasm/assemblyscript
       entities:
         - Schain
@@ -122,16 +122,16 @@ dataSources:
           handler: handleSchainNodes
       file: ./src/mappings/Schains.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: SchainsInternal
     network: {{networkName}}
     source:
       address: '{{contracts.SchainsInternal.address}}'
       abi: SchainsInternal
-      startBlock: {{contracts.SchainsInternal.startBlock}}	
+      startBlock: {{contracts.SchainsInternal.startBlock}}
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.5
       language: wasm/assemblyscript
       entities:
         - Schain
@@ -140,19 +140,19 @@ dataSources:
           file: {{{contracts.SchainsInternal.abiFile}}}
       callHandlers:
         - function: changeLifetime(bytes32,uint256,uint256)
-          handler: handlechangeLifetime
+          handler: handleChangeLifetime
       file: ./src/mappings/SchainsInternal.ts
 
-  - kind: ethereum/contract
+  - kind: ethereum
     name: Distributor
     network: {{networkName}}
     source:
       address: '{{contracts.Distributor.address}}'
       abi: Distributor
-      startBlock: {{contracts.Distributor.startBlock}}	
+      startBlock: {{contracts.Distributor.startBlock}}
     mapping:
       kind: ethereum/events
-      apiVersion: 0.0.4
+      apiVersion: 0.0.5
       language: wasm/assemblyscript
       entities:
         - Validator
